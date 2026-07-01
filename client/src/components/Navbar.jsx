@@ -1,0 +1,70 @@
+
+import { useState } from 'react'
+import logo from '../assets/logo.svg'
+import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import { MenuIcon, MessageCircleMoreIcon, XIcon, GripIcon, ListIcon, BoxIcon  } from 'lucide-react'
+import { useUser, useClerk, UserButton } from '@clerk/clerk-react'
+
+const Navbar = () => {
+
+  const { isSignedIn } = useUser()
+  const { openSignIn } = useClerk()
+
+  const [menuOpen, setMenuOpen] = useState(false)
+    const navigate = useNavigate()
+  return (
+   <nav className='h-20'>
+                <div className='fixed left-0 top-0 right-0 z-100 flex items-center justify-between px-6 md:px-16 lg:px-24 xl:px-32 py-4 border-b border-gray-300 bg-white transition-all'>
+                  
+                  <img onClick={() => {navigate('/'); scrollTo(0, 0)}} src={logo} alt="logo" className="h-10 cursor-pointer" />
+
+                    {/* Desktop Menu */}
+                    <div className='hidden sm:flex items-center gap-4 md:gap-8 max-md:text-sm text-gray-800'>
+                        <Link to="/" onClick={() => scrollTo(0, 0)}> Home </Link>
+                        <Link to="/marketplace" onClick={() => scrollTo(0, 0)}> Marketplace </Link>
+                        <Link to={isSignedIn ? '/messages' : '#'} onClick={() => isSignedIn ? scrollTo(0, 0) : openSignIn()}> Messages </Link>
+                        <Link to={isSignedIn ? '/my-listings' : '#'} onClick={() => isSignedIn ? scrollTo(0, 0) : openSignIn()}> My Listings </Link>
+                    </div>
+
+                  {!isSignedIn ? (
+                    <div>
+                        <button onClick={openSignIn} className='max-sm:hidden cursor-pointer px-8 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600'>Login </button>
+                       <MenuIcon onClick={() => setMenuOpen(true)} className='sm:hidden h-8 w-8' />
+    
+                    </div>      
+                  ) : (
+                    <UserButton>
+                      <UserButton.MenuItems> 
+                        <UserButton.Action label='Marketplace' labelIcon={<GripIcon size={16} />} onClick={() => navigate('/marketplace')} />
+                        <UserButton.Action label='Messages' labelIcon={<MessageCircleMoreIcon size={16} />} onClick={() => navigate('/messages')} />
+                        <UserButton.Action label='My Listing' labelIcon={<ListIcon size={16} />} onClick={() => navigate('/my-listings')} />
+                        <UserButton.Action label='My Orders' labelIcon={<BoxIcon size={16} />} onClick={() => navigate('/my-orders')} />
+                      </UserButton.MenuItems>
+                    </UserButton>
+                  )}
+                    
+                    
+                     </div>
+
+
+                    {/* Mobile Menu */}
+                 <div  className={`sm:hidden fixed inset-0 ${menuOpen ? 'w-full' : 'w-0'} overflow-hidden bg-white backdrop-blur shadow-xl rounded-lg z-200 text-sm transition-all`}>
+                 <div className='flex flex-col items-center justify-center h-full text-xl font-semibold gap-6 p-4'>
+
+                         <Link to='/marketplace' onClick={() => setMenuOpen(false)}> Marketplace </Link>
+                          <button onClick={openSignIn}>Messages</button>
+                          <button onClick={openSignIn}>My Listings</button>
+                                
+                            <button onClick={openSignIn} className='cursor-pointer px-8 py-2 bg-indigo-500  hover:bg-indigo-600 transition text-white rounded-full'>Login </button>
+                         <XIcon onClick={() => setMenuOpen(false)} className='absolute size-8 right-6 top-6 text-gray-500 hover:text-gray-700 cursor-pointer' />
+                        </div>
+                    </div>
+
+            </nav>
+  )
+}
+
+
+export default Navbar
+

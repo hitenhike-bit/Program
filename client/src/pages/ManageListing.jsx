@@ -1,0 +1,9 @@
+const ManageListing = () => {
+  return (
+    <div>
+        <h1>Manage Listing page</h1>
+    </div>
+  )
+}
+
+export default ManageListing
